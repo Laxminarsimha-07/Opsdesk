@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opsdesk</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f6f4;color:#1d1d1b}
+header{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#1d1d1b;color:#fff;flex-wrap:wrap}
+header b{margin-right:auto}select,button,textarea,input{font:inherit}
+button{background:#c4622d;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.alt{background:#555}
+main{display:grid;grid-template-columns:260px 1fr 340px;gap:10px;padding:10px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:8px;padding:10px;box-shadow:0 1px 2px #0002;overflow:auto;max-height:82vh}
+.case{padding:6px;border-bottom:1px solid #eee;cursor:pointer;font-size:14px}.case:hover{background:#faf3ee}
+.msg{margin:6px 0;padding:8px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+.user{background:#e9f0fb}.assistant{background:#f3efe9}
+.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:9px;background:#eee;margin-right:4px}
+textarea{width:100%;box-sizing:border-box;min-height:60px}pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:6px}
+h3{margin:6px 0;font-size:15px}small{color:#666}
+</style></head><body>
+<header><b>Opsdesk · AI Product &amp; Engineering Agent</b>
+<label>Acting as <select id="user"></select></label>
+<button class="alt" onclick="followups()">Run follow-ups</button></header>
+<main>
+<div class="card"><h3>New request</h3><textarea id="newtext" placeholder="Describe the problem…"></textarea>
+<button onclick="newCase()">Submit</button><h3>Cases</h3><div id="cases"></div>
+<h3>Inbox</h3><div id="inbox"></div></div>
+<div class="card"><div id="convo"><small>Pick or create a case.</small></div>
+<div id="composer" style="display:none"><textarea id="reply"></textarea><button onclick="send()">Send</button>
+<button class="alt" onclick="validate('solved')">Mark solved</button>
+<button class="alt" onclick="validate('not_solved')">Reopen</button>
+<button class="alt" onclick="fb()">Correct AI</button></div></div>
+<div class="card" id="side"></div>
+</main>
+<script>
+let me='u_ops',cur=null;
+const api=(p,o={})=>fetch(p,{...o,headers:{'Content-Type':'application/json','X-User':me}}).then(async r=>{const j=await r.json();if(!r.ok)alert(j.detail||r.status);return j});
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function init(){const us=await api('/api/users');user.innerHTML=us.map(u=>`<option value="${u.id}">${u.name} – ${u.role}</option>`).join('');
+user.onchange=()=>{me=user.value;refresh()};refresh()}
+async function refresh(){const cs=await api('/api/cases');cases.innerHTML=cs.map(c=>`<div class="case" onclick="openCase(${c.id})">#${c.id} ${esc(c.title)}<br><span class="tag">${c.status}</span><span class="tag">${c.type||'?'}</span></div>`).join('')||'<small>none</small>';
+const n=await api('/api/notifications');inbox.innerHTML=n.slice(0,8).map(x=>`<div class="case" onclick="openCase(${x.case_id})">${esc(x.message)}</div>`).join('')||'<small>empty</small>';if(cur)openCase(cur)}
+async function newCase(){const t=newtext.value.trim();if(!t)return;convo.innerHTML='<small>Agent is working…</small>';const r=await api('/api/cases',{method:'POST',body:JSON.stringify({text:t})});newtext.value='';cur=r.case_id;refresh()}
+async function send(){const t=reply.value.trim();if(!t)return;reply.value='';convo.innerHTML+='<small>Agent is working…</small>';await api(`/api/cases/${cur}/messages`,{method:'POST',body:JSON.stringify({text:t})});refresh()}
+async function validate(v){const c=v=='solved'?'':prompt('What is still wrong?');await api(`/api/cases/${cur}/validate`,{method:'POST',body:JSON.stringify({target:'resolution',verdict:v,correction:c||''})});refresh()}
+async function fb(){const c=prompt('Correct the AI (e.g. "this is a config issue, not a bug")');if(!c)return;await api(`/api/cases/${cur}/feedback`,{method:'POST',body:JSON.stringify({target:'classification',verdict:'incorrect',correction:c})});alert('Saved as a lesson for future cases')}
+async function decide(id,ok,keep){const note=prompt('Note for the record')||'';await api(`/api/approvals/${id}`,{method:'POST',body:JSON.stringify({approve:ok,note,keep_requirement_id:keep||null})});refresh()}
+async function openCase(id){cur=id;const d=await api(`/api/cases/${id}`);if(!d.case)return;composer.style.display='block';const c=d.case;
+convo.innerHTML=`<h3>#${c.id} ${esc(c.title)}</h3><span class="tag">${c.status}</span><span class="tag">${c.type||'unclassified'}</span><span class="tag">$${(c.cost_usd||0).toFixed(4)} · ${c.llm_calls} LLM calls</span>`+
+d.messages.map(m=>`<div class="msg ${m.role}"><small>${m.role=='user'?esc(m.author_id):'Opsdesk'}</small><br>${esc(m.content)}</div>`).join('');
+let s=`<h3>Why: classification</h3>`+d.classifications.map(k=>`<div><span class="tag">${k.type} ${k.confidence}</span>${esc(k.rationale)}</div>`).join('');
+s+=`<h3>Facts (memory)</h3><pre>${esc(JSON.stringify(c.facts,null,1))}</pre>`;
+s+=`<h3>Approvals</h3>`+d.approvals.map(a=>`<div>${a.artifact_type} · ${esc(a.summary)} <span class="tag">${a.status}</span>${a.status=='pending'?`<button onclick="decide(${a.id},true)">Approve</button> <button class="alt" onclick="decide(${a.id},false)">Reject</button>`:''}</div>`).join('');
+s+=`<h3>Pull requests</h3>`+d.pull_requests.map(p=>`<div><b>${esc(p.title)}</b> <span class="tag">${p.status}</span><br><small>${esc(p.root_cause)}</small><pre>${esc(p.diff)}</pre></div>`).join('');
+s+=`<h3>Tickets</h3>`+d.tickets.map(t=>`<div>#${t.id} ${t.kind}: ${esc(t.title)} <span class="tag">${t.status}</span> <button class="alt" onclick="tk(${t.id})">Update</button></div>`).join('');
+if(d.prd){s+=`<h3>PRD v${d.prd.version} <span class="tag">${d.prd.status}</span></h3>`+Object.entries(d.prd.body).filter(e=>e[1]).map(([k,v])=>`<b>${k}</b><pre>${esc(v)}</pre>`).join('')+
+'<b>Requirements</b>'+d.prd.requirements.map(r=>`<div>#${r.id} [${esc(r.topic)}] ${esc(r.text)} <small>by ${r.source_user_id}</small> <span class="tag">${r.status}</span></div>`).join('')}
+s+=`<h3>Agent steps</h3>`+d.tool_steps.map(t=>`<details><summary>${t.name}</summary><pre>${esc(t.content)}</pre></details>`).join('');
+side.innerHTML=s}
+async function tk(id){const st=prompt('status: open|in_progress|blocked|done');if(!st)return;const b=st=='blocked'?prompt('Blocker?'):'';await api(`/api/tickets/${id}`,{method:'POST',body:JSON.stringify({status:st,blocker:b||''})});refresh()}
+async function followups(){const r=await api('/api/followups/run',{method:'POST'});alert(`Follow-ups sent: ${r.sent.length}`);refresh()}
+init();
+</script></body></html>
