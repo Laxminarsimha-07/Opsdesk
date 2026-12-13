@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+data/*.db
+data/workspaces/
+.pytest_cache/
+eval/results/*.json

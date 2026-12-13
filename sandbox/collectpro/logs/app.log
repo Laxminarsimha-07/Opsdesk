@@ -1,0 +1,20 @@
+2026-12-11T03:30:02Z INFO  dashboard  refresh started day=2026-12-11 source=payments
+2026-12-11T03:30:02Z INFO  dashboard  query="SELECT amount,status,paid_at FROM payments WHERE substr(paid_at,1,10)=?" params=['2026-12-11'] rows=19 ms=41
+2026-12-11T04:02:11Z INFO  dialer     CALL_ALLOWED agent=AG-11 account=ACC-412 local_time=09:32
+2026-12-11T05:14:40Z WARN  payments   webhook payment.reversed id=pay_1078 reason=NACH_BOUNCE amount=1000.0 previous_status=success
+2026-12-11T05:14:40Z INFO  payments   status updated id=pay_1078 success->reversed
+2026-12-11T06:45:00Z INFO  whatsapp   template=payment_reminder sent=412 delivered=398 failed=14 provider=gupshup
+2026-12-11T07:01:13Z ERROR whatsapp   provider error code=470 msg="Message failed to send because more than 24 hours have passed since the customer last replied" count=14
+2026-12-11T09:30:05Z INFO  dashboard  refresh started day=2026-12-11 source=payments
+2026-12-11T09:30:05Z INFO  dashboard  computed total_collected=... (see API) ms=38
+2026-12-11T11:22:51Z WARN  payments   webhook payment.reversed id=pay_1090 reason=INSUFFICIENT_FUNDS amount=500.0 previous_status=success
+2026-12-11T13:31:09Z INFO  dialer     CALL_BLOCKED agent=AG-17 account=ACC-233 reason="outside_window local_time=19:01 window=08:00-19:00 policy=CP-12"
+2026-12-11T13:44:27Z INFO  dialer     CALL_BLOCKED agent=AG-17 account=ACC-871 reason="outside_window local_time=19:14 window=08:00-19:00 policy=CP-12"
+2026-12-11T13:52:40Z INFO  dialer     CALL_BLOCKED agent=AG-21 account=ACC-118 reason="outside_window local_time=19:22 window=08:00-19:00 policy=CP-12"
+2026-12-11T14:10:00Z INFO  finance    reconciliation imported day=2026-12-11 source=bank_settlement_HDFC_20261211.csv
+2026-12-11T14:10:01Z WARN  finance    dashboard_vs_settlement mismatch day=2026-12-11 (dashboard higher) - flagged by ops@collectpro
+2026-12-11T22:26:00Z INFO  payments   payment received id=pay_1105 amount=1000.0 status=success
+2026-12-12T03:30:01Z INFO  dashboard  refresh started day=2026-12-12 source=payments
+2026-12-12T03:30:01Z WARN  dashboard  cache age 16m exceeds refresh_interval_minutes=15
+2026-12-12T08:15:44Z INFO  dialer     config reloaded calling_window=08:00-19:00 tz=Asia/Kolkata changed_by=compliance-bot ticket=COMP-88
+2026-12-12T13:35:20Z INFO  dialer     CALL_BLOCKED agent=AG-14 account=ACC-509 reason="outside_window local_time=19:05 window=08:00-19:00 policy=CP-12"

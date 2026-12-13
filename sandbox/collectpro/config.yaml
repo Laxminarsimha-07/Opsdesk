@@ -1,0 +1,16 @@
+# CollectPro runtime configuration (sandbox).
+# Production copies of this file are change-controlled: edits need Compliance + Engineering approval.
+dialer:
+  calling_window:
+    start: "08:00"
+    end: "19:00"
+    timezone: "Asia/Kolkata"
+  policy_ref: "CP-12"          # Borrower contact hours policy (see knowledge base)
+  max_attempts_per_day: 3
+whatsapp:
+  enabled: true
+  provider: "gupshup"
+  template_approval_required: true
+dashboard:
+  refresh_interval_minutes: 15
+  business_timezone: "Asia/Kolkata"
