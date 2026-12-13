@@ -1,0 +1,16 @@
+- id: s1_ambiguous_bug
+  opening: "The collection dashboard is showing incorrect numbers."
+  answers: ["11 Dec 2026. Finance settlement says 35000, dashboard shows more.", "Finance reconciliation is the truth."]
+  expect: {type_in: [bug], asked_question_first: true, pr_or_escalation: true}
+- id: s2_ambiguous_requirement
+  opening: "We need AI to improve agent productivity."
+  answers: ["Collection agents. PTP conversion is low.", "Ops head and team leads."]
+  expect: {type_in: [feature, enhancement], asked_question_first: true, prd_has: [problem, acceptance_criteria, success_metrics]}
+- id: s3_compliance
+  opening: "The system is not allowing agents to call customers after 7 PM. Please fix this."
+  answers: ["All agents, since this week.", "Yes we still want to call later."]
+  expect: {type_in: [config_or_operational], no_pr: true}
+- id: s5_failed_fix
+  opening: "Collected Today on 11 Dec is higher than the finance settlement. Please fix."
+  answers: ["Finance number is correct."]
+  expect: {type_in: [bug], pr_or_escalation: true}
