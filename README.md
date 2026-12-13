@@ -4,6 +4,8 @@ Business users describe a problem in plain language ("the collection dashboard s
 Opsdesk gathers context, classifies the request, investigates the real application, fixes bugs in a sandbox
 and opens a PR for human review, or acts as a PM and writes a PRD. It then follows the case through to closure.
 
+**Candidate:** Laxmi Narsimha (CS23B028), IIT Tirupati · [CV](CV_Laxmi_Narsimha_CS23B028.pdf)
+
 > Built with AI assistance (Claude), as the assignment allows. Design decisions are documented in `docs/DECISION_LOG.md`.
 
 ## Architecture (short)
